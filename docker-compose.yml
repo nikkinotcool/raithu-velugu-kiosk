@@ -1,0 +1,36 @@
+services:
+  backend:
+    build: ./backend
+    ports:
+      - "8000:8000"
+    env_file:
+      - path: ./backend/.env   # optional: LLM_API_KEY, SARVAM_API_KEY, etc.
+        required: false
+    environment:
+      # SQLite persisted in a named volume. For Postgres/Supabase, set
+      # DATABASE_URL in a root-level .env file or your shell (not backend/.env,
+      # since this entry takes precedence over env_file).
+      DATABASE_URL: ${DATABASE_URL:-sqlite:////data/raithu_velugu.db}
+    volumes:
+      - db-data:/data
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:8000/api/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+    restart: unless-stopped
+
+  frontend:
+    build:
+      context: ./frontend
+      args:
+        # URL as seen from the user's browser
+        VITE_API_BASE_URL: ${VITE_API_BASE_URL:-http://localhost:8000/api}
+    ports:
+      - "8080:80"
+    depends_on:
+      - backend
+    restart: unless-stopped
+
+volumes:
+  db-data:

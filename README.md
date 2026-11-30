@@ -117,6 +117,18 @@ Under the **Ministry of Cooperation, Government of India**, Primary Agricultural
 
 ---
 
+## 🐳 Run with Docker (one command)
+
+```bash
+cp backend/.env.example backend/.env   # then add LLM_API_KEY (Groq) and SARVAM_API_KEY
+docker compose up --build
+```
+
+- App: http://localhost:8080
+- API docs: http://localhost:8000/api/docs
+
+Works without keys, but AI chat and voice need them. Data persists in a Docker volume.
+
 ## 🛠️ Local Development & Setup
 
 ### Prerequisites
